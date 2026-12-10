@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazardous Asteroid Detection | Mission Control</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<nav>
+  <strong>◎ PD Mission Control</strong>
+  <a href="#mission">Mission</a><a href="#detect">Detection</a><a href="#lab">Orbit Lab</a><a href="#scanner">Scanner</a>
+  <a href="#arena">Model Arena</a><a href="#game">Game</a><a href="#about">About</a>
+  <button id="motion" aria-pressed="false">Reduce animations</button>
+</nav>
+
+<header class="hero">
+  <canvas id="hero" aria-label="Animation of a rotating Earth with drifting asteroids" role="img"></canvas>
+  <svg class="astronaut" viewBox="0 0 120 150" aria-hidden="true"><use href="#astro"/></svg>
+  <div class="hero-text">
+    <p class="tag">Machine learning project</p>
+    <h1>Hazardous Asteroid Detection</h1>
+    <p>Can a model tell which asteroids are Potentially Hazardous?</p>
+    <a class="btn" href="#scanner">Open the scanner</a>
+  </div>
+</header>
+
+<main>
+<section id="mission">
+  <h2>Mission</h2>
+  <p>We classify an asteroid as <b>PHA</b> (Potentially Hazardous Asteroid) or <b>non-PHA</b>.</p>
+  <div class="cards">
+    <div class="card"><big data-count="958524">958,524</big><span>rows in the dataset</span></div>
+    <div class="card"><big data-count="45">45</big><span>columns</span></div>
+    <div class="card"><big data-count="413">413</big><span>PHAs in the test data</span></div>
+  </div>
+  <p class="note"><b>PHA rule:</b> MOID ≤ 0.05 AU <i>and</i> H ≤ 22.0. It does not mean an impact is predicted.<br>
+  Data: Kaggle “Asteroid Dataset” by sakhawat18.</p>
+</section>
+
+<section id="detect">
+  <h2>How asteroids are detected</h2>
+  <div class="cards">
+    <figure class="card">
+      <svg viewBox="0 0 240 160" role="img" aria-label="Illustration of an observatory telescope">
+        <path d="M50 105a70 70 0 0 1 140 0z" fill="#c9d3f0"/><path d="M105 40h30v65h-30z" fill="#14224d"/>
+        <path d="M112 90L176 22l18 17-64 68z" fill="#7fd4ff"/><rect x="45" y="105" width="150" height="40" fill="#8592b8"/>
+        <rect x="108" y="118" width="24" height="27" fill="#14224d"/>
+      </svg>
+      <figcaption><b>Survey telescope</b><br>Photographs the same sky repeatedly. A point that moves may be an asteroid.</figcaption>
+    </figure>
+    <figure class="card">
+      <svg viewBox="0 0 240 160" role="img" aria-label="Illustration of an infrared space telescope">
+        <rect x="14" y="62" width="60" height="36" fill="#3a62c8"/><rect x="166" y="62" width="60" height="36" fill="#3a62c8"/>
+        <path d="M74 80h92" stroke="#c9d3f0" stroke-width="5"/><rect x="94" y="45" width="52" height="80" rx="10" fill="#c9d3f0"/>
+        <ellipse cx="120" cy="45" rx="26" ry="10" fill="#14224d"/><rect x="94" y="85" width="52" height="12" fill="#ffb454"/>
+      </svg>
+      <figcaption><b>Infrared space telescope</b><br>Detects heat from asteroids, which helps estimate their size.</figcaption>
+    </figure>
+    <figure class="card">
+      <svg viewBox="0 0 240 160" role="img" aria-label="Illustration of a radar dish">
+        <path d="M60 35Q75 130 170 105Z" fill="#c9d3f0"/><path d="M111 72l39-37" stroke="#7fd4ff" stroke-width="4"/>
+        <circle cx="152" cy="33" r="7" fill="#ffb454"/><path d="M105 108L88 145h55l-17-39z" fill="#8592b8"/>
+        <path d="M164 22q12 2 15 15M170 10q23 4 28 28" stroke="#7fd4ff" stroke-width="3" fill="none"/>
+      </svg>
+      <figcaption><b>Planetary radar</b><br>Bounces radio waves off a known asteroid to refine its distance, orbit and shape.</figcaption>
+    </figure>
+  </div>
+  <p class="note">These are simplified illustrations, not photographs of particular instruments.</p>
+</section>
+
+<section id="lab">
+  <h2>Orbit Lab</h2>
+  <p>Move the sliders to reshape the orbit. Drag the picture to turn it. The scanner uses the same values.</p>
+  <div class="split">
+    <canvas id="orbit" aria-label="3D view of the asteroid orbit and Earth orbit around the Sun" role="img"></canvas>
+    <div class="panel">
+      <label>Eccentricity (e): <output id="o-e"></output><input type="range" id="s-e" data-key="e" min="0" max="0.95" step="0.001"></label>
+      <label>Semi-major axis (a), AU: <output id="o-a"></output><input type="range" id="s-a" data-key="a" min="0.5" max="5" step="0.001"></label>
+      <label>Inclination (i), degrees: <output id="o-i"></output><input type="range" id="s-i" data-key="i" min="0" max="90" step="0.1"></label>
+      <p id="calc" class="note"></p>
+      <p><span class="dot earth"></span>Earth orbit <span class="dot rock"></span>Asteroid orbit</p>
+    </div>
+  </div>
+</section>
+
+<section id="scanner">
+  <h2>Scanner</h2>
+  <div class="split">
+    <form id="form" class="panel" novalidate>
+      <label>Load an example (approximate values)
+        <select id="example"><option value="phaethon">3200 Phaethon</option><option value="ceres">1 Ceres</option></select></label>
+      <div class="grid">
+        <label>e<input name="e" type="number" step="any"></label>
+        <label>a (AU)<input name="a" type="number" step="any"></label>
+        <label>i (deg)<input name="i" type="number" step="any"></label>
+        <label>om (deg)<input name="om" type="number" step="any"></label>
+        <label>w (deg)<input name="w" type="number" step="any"></label>
+        <label>ma (deg)<input name="ma" type="number" step="any"></label>
+        <label>H<input name="h" type="number" step="any"></label>
+        <label>MOID (AU)<input name="moid" type="number" step="any"></label>
+      </div>
+      <label>Model family
+        <select id="family"><option value="random_forest">Random Forest</option><option value="decision_tree">Decision Tree</option></select></label>
+      <label class="switch"><input type="checkbox" id="leak" checked role="switch">
+        <span></span> Leakage Switch: <b id="leak-state">H and MOID ON</b></label>
+      <button class="btn" type="submit">Scan asteroid</button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+    <div class="panel center">
+      <div class="radar" id="radar" aria-hidden="true"><i></i><b></b></div>
+      <div id="result" aria-live="polite"><p>Waiting for a scan.</p></div>
+    </div>
+  </div>
+  <div id="compare" class="cards" aria-live="polite"></div>
+  <p id="why" class="note" hidden></p>
+</section>
+
+<section id="arena">
+  <h2>Model Arena</h2>
+  <p>Test results on unseen data containing 413 PHAs.</p>
+  <div class="tabs" role="group" aria-label="Choose a result">
+    <button data-metric="found" aria-pressed="true">PHAs found</button>
+    <button data-metric="missed" aria-pressed="false">PHAs missed</button>
+    <button data-metric="alarms" aria-pressed="false">False alarms</button>
+  </div>
+  <p id="metric-note" class="note"></p>
+  <div id="bars"></div>
+</section>
+
+<section id="game">
+  <h2>Be the Scanner</h2>
+  <p>All asteroids here are <b>simulated</b> (made up). Guess what the Random Forest with H and MOID will say.</p>
+  <div class="panel center">
+    <p id="rock-info"></p>
+    <button class="btn" data-guess="1">PHA</button> <button class="btn" data-guess="0">Not PHA</button>
+    <button id="next">Next asteroid</button>
+    <p id="verdict" aria-live="polite"></p>
+    <p>Score: <b id="score">0 / 0</b></p>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <p><b>Team:</b> Safa Khurshid and Khateeba Zainab<br><b>Submitted to:</b> Ma'am Laiba Tahir</p>
+  <p class="note">This is an academic project. It is not an official warning system and does not predict impacts.</p>
+</section>
+</main>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="astro" viewBox="0 0 120 150">
+    <rect x="22" y="62" width="76" height="52" rx="18" fill="#9aa7c7"/>
+    <rect x="34" y="64" width="52" height="54" rx="16" fill="#eef2ff"/>
+    <circle cx="60" cy="40" r="32" fill="#eef2ff"/>
+    <ellipse cx="60" cy="40" rx="23" ry="19" fill="#14224d"/>
+    <path d="M45 33q7-8 18-7" stroke="#7fd4ff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M36 78L12 96M84 78l24-18M47 114l-8 26M73 114l12 24" stroke="#eef2ff" stroke-width="14" stroke-linecap="round"/>
+    <rect x="48" y="80" width="24" height="14" rx="4" fill="#ffb454"/>
+  </symbol>
+</svg>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
